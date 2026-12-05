@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tic Tac Toe</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game">
+    <h1>Tic Tac Toe</h1>
+
+    <label for="mode">Play against:</label>
+    <select id="mode">
+      <option value="friend">A friend</option>
+      <option value="computer">The computer</option>
+    </select>
+
+    <p id="status">X's turn</p>
+
+    <div class="board">
+      <button class="cell" aria-label="Square 1"></button>
+      <button class="cell" aria-label="Square 2"></button>
+      <button class="cell" aria-label="Square 3"></button>
+      <button class="cell" aria-label="Square 4"></button>
+      <button class="cell" aria-label="Square 5"></button>
+      <button class="cell" aria-label="Square 6"></button>
+      <button class="cell" aria-label="Square 7"></button>
+      <button class="cell" aria-label="Square 8"></button>
+      <button class="cell" aria-label="Square 9"></button>
+    </div>
+
+    <div class="scores">
+      <span>X: <b id="scoreX">0</b></span>
+      <span>Draws: <b id="scoreDraw">0</b></span>
+      <span>O: <b id="scoreO">0</b></span>
+    </div>
+
+    <button id="restart">New round</button>
+    <button id="reset">Reset scores</button>
+
+    <details>
+      <summary>How to play</summary>
+      <p>Take turns placing X and O. The first to get three in a row
+         (across, down or diagonal) wins. If the board fills up, it is a draw.
+         Against the computer, you are X.</p>
+    </details>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

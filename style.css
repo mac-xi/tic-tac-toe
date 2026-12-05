@@ -1,0 +1,68 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  background: #1e1e2f;
+  color: #f5f5f5;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+}
+
+.game {
+  width: 100%;
+  max-width: 360px;
+  text-align: center;
+}
+
+h1 { margin-bottom: 16px; }
+
+select, #restart, #reset {
+  font-size: 1rem;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+#status {
+  font-size: 1.3rem;
+  margin: 16px 0;
+}
+
+/* The 3x3 board */
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.cell {
+  aspect-ratio: 1;
+  font-size: 3rem;
+  font-weight: bold;
+  background: #2e2e48;
+  color: #4dd0e1;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.cell:hover { background: #3a3a5a; }
+.cell.o { color: #ffb74d; }
+.cell.win { background: #2e7d32; color: #ffffff; }
+
+.scores {
+  display: flex;
+  justify-content: space-between;
+  margin: 16px 0;
+}
+
+details { margin-top: 16px; }
+summary { cursor: pointer; }
