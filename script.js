@@ -76,7 +76,9 @@ function isComputerTurn() {
 cells.forEach((cell, index) => {
   cell.addEventListener("click", () => {
     if (gameOver || board[index] !== "" || isComputerTurn()) return;
+    if (isOnline() && (!isConnected() || player !== mySymbol)) return;
     makeMove(index);
+    if (isOnline()) conn.send({ type: "move", index: index });
     if (!gameOver && isComputerTurn()) {
       computerTimer = setTimeout(computerMove, 500);
     }
@@ -103,6 +105,129 @@ function resetScores() {
   newRound();
 }
 
-document.getElementById("restart").addEventListener("click", newRound);
-document.getElementById("reset").addEventListener("click", resetScores);
-modeSelect.addEventListener("change", resetScores);
+// ---------- Online play (uses the PeerJS library) ----------
+const onlinePanel = document.getElementById("online");
+const onlineInfo = document.getElementById("onlineInfo");
+const codeInput = document.getElementById("code");
+const ID_PREFIX = "tictactoe-game-";  // keeps our codes apart from other apps
+
+let peer = null;      // this device
+let conn = null;      // the link to the other device
+let mySymbol = "X";
+
+function isOnline() {
+  return modeSelect.value === "online";
+}
+
+function isConnected() {
+  return conn !== null && conn.open;
+}
+
+function disconnect() {
+  const oldPeer = peer;
+  peer = null;
+  conn = null;
+  if (oldPeer) oldPeer.destroy();
+}
+
+function showError(error) {
+  if (error.type === "peer-unavailable") {
+    onlineInfo.textContent = "No game found with that code.";
+  } else {
+    onlineInfo.textContent = "Connection problem (" + error.type + "). Try again.";
+  }
+}
+
+// Set up the link once we have the other player
+function useConnection(c) {
+  conn = c;
+  c.on("open", () => {
+    resetScores();
+    if (mySymbol) {   // the creator tells the friend which symbol is left
+      c.send({ type: "start", symbol: mySymbol === "X" ? "O" : "X" });
+      onlineInfo.textContent = "Connected! You are " + mySymbol + ".";
+    }
+  });
+  c.on("data", handleMessage);
+  c.on("close", () => {
+    if (conn !== c) return;
+    conn = null;
+    onlineInfo.textContent = "Your friend left. Create or join a new game.";
+  });
+}
+
+// Something arrived from the other player
+function handleMessage(message) {
+  if (message.type === "start") {
+    mySymbol = message.symbol;
+    onlineInfo.textContent = "Connected! You are " + mySymbol + ".";
+  } else if (message.type === "move") {
+    const i = message.index;
+    if (!gameOver && player !== mySymbol && board[i] === "") makeMove(i);
+  } else if (message.type === "newRound") {
+    newRound();
+  } else if (message.type === "reset") {
+    resetScores();
+  }
+}
+
+function startPeer(id) {
+  if (typeof Peer === "undefined") {
+    onlineInfo.textContent = "Online play needs internet. Check it and reload.";
+    return false;
+  }
+  disconnect();
+  resetScores();
+  peer = id ? new Peer(id) : new Peer();
+  peer.on("error", showError);
+  return true;
+}
+
+// Player 1 creates a game and gets a code
+document.getElementById("create").addEventListener("click", () => {
+  const code = Math.random().toString(36).slice(2, 7).toUpperCase().padEnd(5, "X");
+  if (!startPeer(ID_PREFIX + code)) return;
+  mySymbol = document.getElementById("symbol").value;
+  onlineInfo.textContent = "Creating game...";
+  peer.on("open", () => {
+    onlineInfo.textContent = "Send your friend this code: " + code;
+  });
+  peer.on("connection", c => {
+    if (conn) {                       // game already has two players
+      c.on("open", () => c.close());
+      return;
+    }
+    useConnection(c);
+  });
+});
+
+// Player 2 joins using the code
+document.getElementById("join").addEventListener("click", () => {
+  const code = codeInput.value.trim().toUpperCase();
+  if (!code) {
+    onlineInfo.textContent = "Type the code first.";
+    return;
+  }
+  if (!startPeer()) return;
+  mySymbol = null;   // the creator will tell us
+  onlineInfo.textContent = "Joining...";
+  peer.on("open", () => useConnection(peer.connect(ID_PREFIX + code)));
+});
+
+// ---------- Buttons ----------
+document.getElementById("restart").addEventListener("click", () => {
+  newRound();
+  if (isOnline() && isConnected()) conn.send({ type: "newRound" });
+});
+
+document.getElementById("reset").addEventListener("click", () => {
+  resetScores();
+  if (isOnline() && isConnected()) conn.send({ type: "reset" });
+});
+
+modeSelect.addEventListener("change", () => {
+  disconnect();
+  onlineInfo.textContent = "";
+  onlinePanel.hidden = !isOnline();
+  resetScores();
+});

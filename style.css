@@ -23,7 +23,7 @@ body {
 
 h1 { margin-bottom: 16px; }
 
-select, #restart, #reset {
+select, input, #restart, #reset, #create, #join {
   font-size: 1rem;
   padding: 8px 12px;
   border: none;
@@ -66,3 +66,8 @@ select, #restart, #reset {
 
 details { margin-top: 16px; }
 summary { cursor: pointer; }
+
+/* Online play */
+#online { margin-top: 12px; }
+#online p { margin: 8px 0; }
+#code { width: 140px; text-transform: uppercase; cursor: text; }

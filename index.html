@@ -12,9 +12,23 @@
 
     <label for="mode">Play against:</label>
     <select id="mode">
-      <option value="friend">A friend</option>
+      <option value="friend">A friend (same phone)</option>
       <option value="computer">The computer</option>
+      <option value="online">A friend far away (online)</option>
     </select>
+
+    <div id="online" hidden>
+      <label for="symbol">I want to be:</label>
+      <select id="symbol">
+        <option value="X">X (moves first)</option>
+        <option value="O">O (moves second)</option>
+      </select>
+      <button id="create">Create game</button>
+      <p>or join a friend's game:</p>
+      <input id="code" placeholder="Enter code" maxlength="5" autocomplete="off">
+      <button id="join">Join</button>
+      <p id="onlineInfo"></p>
+    </div>
 
     <p id="status">X's turn</p>
 
@@ -47,6 +61,7 @@
     </details>
   </main>
 
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
